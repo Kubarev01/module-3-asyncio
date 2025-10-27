@@ -1,23 +1,18 @@
 import asyncio
-import time
+import httpx
 
 
-async def t1():
-    await asyncio.sleep(1)
+URL = "http://example.com"
 
-async def t2():
-    await asyncio.sleep(2)
-
-async def t3():
-    await asyncio.sleep(3)
-
+async def fetch(client, url, i):
+    resp = await client.get(url)
+    print(f"Request {i} status: {resp.status_code}")
+    return resp.text
 
 async def main():
-    start_time = time.time()
-    await asyncio.gather(t1(),t2(),t3())
-    end_time = time.time()
-    res_time = end_time-start_time
-    print("Время выполнения: ", round(res_time,3))
+    async with httpx.AsyncClient() as client:
+        tasks = [fetch(client, URL, i) for i in range(1, 101)]
+        await asyncio.gather(*tasks)
 
 
 if __name__ == "__main__":
