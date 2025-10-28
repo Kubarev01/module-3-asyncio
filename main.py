@@ -1,19 +1,31 @@
 import asyncio
-import httpx
+import random
 
 
-URL = "http://example.com"
 
-async def fetch(client, url, i):
-    resp = await client.get(url)
-    print(f"Request {i} status: {resp.status_code}")
-    return resp.text
+async def producer(queue):
+    for i in range(1,11):
+        item = f"task #{i}"
+        await queue.put(item = item)
+        print(f"Produced: {item}")
+        await asyncio.sleep(random.uniform(0.1,0.5))
+
+
+async def consumer(queue):
+    while 1:
+        item = await queue.get()
+        if item is None:
+            break
+        print(f"consumed: {item}")
+        await asyncio.sleep(random.uniform(0.1,0.5))
+
+
 
 async def main():
-    async with httpx.AsyncClient() as client:
-        tasks = [fetch(client, URL, i) for i in range(1, 101)]
-        await asyncio.gather(*tasks)
+    queue = asyncio.Queue()
+    await asyncio.gather(producer(queue),consumer(queue))
 
 
 if __name__ == "__main__":
+
     asyncio.run(main())
