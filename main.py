@@ -1,23 +1,32 @@
 import asyncio
-import random
-import httpx
+import json
 
-url = "http://example.com"
 
-lock = asyncio.Lock()
-async def task1(i):
-    async with lock:
-            client = httpx.AsyncClient()
-            print(f"Задача  {i} захватила блокировку")
-            r = await client.get(url)
-            print(f"Результат: {r.status_code} код")
-            print(f"Задача {i} освободила блокировку")
+import aiofiles
+
+'''
+На момент выполенения 3 модуля у меня нет доступа к 1-ому модулю =>
+я сделал кастомные данные
+'''
+
+
+data = {
+    "name": "John Doe",
+    "age": 30,
+    "isStudent": False,
+    "courses": ["Math", "History"]
+}
+
+
+async def fetch_data():
+    async with aiofiles.open("data1.json","w") as f:
+        await f.write(json.dumps(data,indent=4))
+
+
 
 async def main():
-    tasks = [await task1(i) for i in range(1,11)]
-    await asyncio.gather(task1(*tasks))
+    await asyncio.gather(fetch_data())
 
 
 if __name__ == "__main__":
-
     asyncio.run(main())
